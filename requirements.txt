@@ -1,0 +1,14 @@
+yfinance
+pandas
+scikit-learn
+openpyxl
+requests
+transformers
+torch
+newsapi-python
+praw
+vaderSentiment
+xgboost
+shap
+streamlit
+plotly
