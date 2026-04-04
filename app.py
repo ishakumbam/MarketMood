@@ -13,11 +13,10 @@ st.set_page_config(
     initial_sidebar_state="expanded",
 )
 
-# ── Session state ──────────────────────────────────────────────────────────────
 if "active_page" not in st.session_state:
     st.session_state.active_page = "Sentiment Overview"
 
-# ── Dark mode tokens (hardcoded) ───────────────────────────────────────────────
+# ── Colors ────────────────────────────────────────────────────────────────────
 BG_PAGE      = "#111214"
 BG_SIDEBAR   = "#0d0f12"
 BG_CARD      = "#161b22"
@@ -31,10 +30,8 @@ HOVER_BG     = "#1e2128"
 GREEN        = "#00FF9C"
 GREEN_FILL   = "rgba(0,255,156,0.07)"
 RED          = "#ff4d6d"
-RED_FILL     = "rgba(255,77,109,0.07)"
 CHART_BG     = "rgba(0,0,0,0)"
 
-# ── Global CSS ─────────────────────────────────────────────────────────────────
 st.markdown(f"""
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&display=swap');
@@ -52,10 +49,43 @@ html, body, [class*="css"] {{
     max-width: 1400px;
 }}
 
-/* ── Sidebar shell ── */
+/* ── Hide only branding, NOT the header (header has the sidebar arrow) ── */
+#MainMenu {{ visibility: hidden; }}
+footer {{ visibility: hidden; }}
+/* [data-testid="stToolbar"] was previously hidden, but it now contains the sidebar expand button in Streamlit >= 1.34 so we must keep it visible. */
+/* [data-testid="stToolbar"] {{ visibility: hidden; }} */
+
+/* ── Always show the sidebar collapse/expand arrow ── */
+[data-testid="stSidebarCollapsedControl"],
+[data-testid="collapsedControl"] {{
+    display: flex !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    pointer-events: auto !important;
+    z-index: 9999 !important;
+}}
+[data-testid="stSidebarCollapsedControl"] button,
+[data-testid="collapsedControl"] button {{
+    display: flex !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    pointer-events: auto !important;
+    background: {BG_CARD} !important;
+    border: 1px solid {BORDER} !important;
+    border-left: none !important;
+    border-radius: 0 6px 6px 0 !important;
+    color: {TEXT_PRIMARY} !important;
+}}
+[data-testid="stSidebarCollapsedControl"] svg,
+[data-testid="collapsedControl"] svg {{
+    fill: {TEXT_PRIMARY} !important;
+    visibility: visible !important;
+}}
+
+/* ── Sidebar ── */
 [data-testid="stSidebar"] {{
     background: {BG_SIDEBAR} !important;
-    border-right: 1px solid {BORDER};
+    border-right: 1px solid {BORDER} !important;
 }}
 [data-testid="stSidebar"] > div:first-child {{
     padding-top: 1.5rem;
@@ -63,7 +93,7 @@ html, body, [class*="css"] {{
 
 /* ── Sidebar logo ── */
 .sidebar-logo {{
-    padding: 0 0 1.2rem 0;
+    padding-bottom: 1.2rem;
     border-bottom: 1px solid {BORDER};
     margin-bottom: 1.2rem;
 }}
@@ -81,8 +111,6 @@ html, body, [class*="css"] {{
     text-transform: uppercase;
     margin-top: 3px;
 }}
-
-/* ── Sidebar section labels ── */
 .sidebar-section {{
     font-size: 0.63rem;
     font-weight: 700;
@@ -90,16 +118,10 @@ html, body, [class*="css"] {{
     text-transform: uppercase;
     letter-spacing: 1.4px;
     margin: 1.2rem 0 0.5rem 0;
-    font-family: 'Montserrat', sans-serif;
 }}
 
-/* ── Sidebar nav — radio styled as nav list ── */
-[data-testid="stSidebar"] .stRadio {{
-    margin: 0;
-}}
-[data-testid="stSidebar"] .stRadio > label {{
-    display: none;
-}}
+/* ── Sidebar nav radio styled as nav list ── */
+[data-testid="stSidebar"] .stRadio > label {{ display: none; }}
 [data-testid="stSidebar"] .stRadio > div {{
     display: flex;
     flex-direction: column;
@@ -116,28 +138,22 @@ html, body, [class*="css"] {{
     font-family: 'Montserrat', sans-serif !important;
     color: {TEXT_SUB} !important;
     border: 1px solid transparent !important;
-    transition: all 0.15s !important;
     width: 100% !important;
     box-sizing: border-box !important;
+    transition: background 0.15s !important;
 }}
 [data-testid="stSidebar"] .stRadio > div > label:hover {{
     background: {HOVER_BG} !important;
     color: {TEXT_PRIMARY} !important;
 }}
-[data-testid="stSidebar"] .stRadio > div > label[data-baseweb="radio"] {{
-    background: transparent !important;
-}}
-/* Hide the actual radio circle */
 [data-testid="stSidebar"] .stRadio > div > label > div:first-child {{
     display: none !important;
 }}
-/* Style the text span */
 [data-testid="stSidebar"] .stRadio > div > label > div:last-child {{
     margin-left: 0 !important;
     font-size: 0.88rem !important;
     color: inherit !important;
 }}
-/* Active nav item */
 [data-testid="stSidebar"] .stRadio > div > label[aria-checked="true"] {{
     background: rgba(0,255,156,0.07) !important;
     color: {GREEN} !important;
@@ -159,7 +175,6 @@ html, body, [class*="css"] {{
     border-radius: 8px !important;
     color: {TEXT_PRIMARY} !important;
     font-family: 'Montserrat', sans-serif !important;
-    font-size: 0.85rem !important;
 }}
 
 /* ── KPI cards ── */
@@ -202,7 +217,7 @@ html, body, [class*="css"] {{
 .diff-up   {{ color: {GREEN}; font-weight: 600; font-size: 0.8rem; }}
 .diff-down {{ color: {RED};   font-weight: 600; font-size: 0.8rem; }}
 
-/* ── Info / warn boxes ── */
+/* ── Info boxes ── */
 .info-box {{
     background: {BG_CARD}; border: 1px solid {BORDER};
     border-left: 3px solid {GREEN}; border-radius: 0 8px 8px 0;
@@ -211,9 +226,7 @@ html, body, [class*="css"] {{
 
 /* ── Metric table ── */
 .metric-table {{ width: 100%; border-collapse: collapse; }}
-.metric-table td {{
-    padding: 8px 0; border-bottom: 1px solid {BORDER}; font-size: 0.84rem;
-}}
+.metric-table td {{ padding: 8px 0; border-bottom: 1px solid {BORDER}; font-size: 0.84rem; }}
 .metric-table td:first-child {{ color: {TEXT_SUB}; }}
 .metric-table td:last-child  {{ color: {TEXT_PRIMARY}; font-weight: 500; text-align: right; }}
 
@@ -232,7 +245,6 @@ html, body, [class*="css"] {{
     border-radius: 8px !important;
     color: {TEXT_PRIMARY} !important;
     font-family: 'Montserrat', sans-serif !important;
-    font-size: 0.88rem !important;
 }}
 [data-testid="stDataFrame"] {{
     border-radius: 10px; overflow: hidden; border: 1px solid {BORDER};
@@ -242,7 +254,6 @@ html, body, [class*="css"] {{
 ::-webkit-scrollbar {{ width: 5px; }}
 ::-webkit-scrollbar-track {{ background: {BG_PAGE}; }}
 ::-webkit-scrollbar-thumb {{ background: {BORDER}; border-radius: 3px; }}
-#MainMenu, footer, header {{ visibility: hidden; }}
 </style>
 """, unsafe_allow_html=True)
 
@@ -253,43 +264,28 @@ def base_layout(fig, height=300):
         height=height,
         margin=dict(l=0, r=0, t=10, b=0),
         font=dict(color=TICK_CLR, family="Montserrat", size=11),
-        legend=dict(
-            bgcolor=BG_CARD, bordercolor=BORDER, borderwidth=1,
-            font=dict(color=TICK_CLR, size=10),
-        ),
-        xaxis=dict(
-            gridcolor=GRID_CLR, zeroline=False,
-            tickfont=dict(color=TICK_CLR, size=10),
-            linecolor=BORDER, showline=True,
-        ),
-        yaxis=dict(
-            gridcolor=GRID_CLR, zeroline=False,
-            tickfont=dict(color=TICK_CLR, size=10),
-            linecolor="rgba(0,0,0,0)",
-        ),
-        hoverlabel=dict(
-            bgcolor=BG_CARD, bordercolor=BORDER,
-            font=dict(color=TEXT_PRIMARY, size=13, family="Montserrat"),
-        ),
+        legend=dict(bgcolor=BG_CARD, bordercolor=BORDER, borderwidth=1,
+                    font=dict(color=TICK_CLR, size=10)),
+        xaxis=dict(gridcolor=GRID_CLR, zeroline=False,
+                   tickfont=dict(color=TICK_CLR, size=10),
+                   linecolor=BORDER, showline=True),
+        yaxis=dict(gridcolor=GRID_CLR, zeroline=False,
+                   tickfont=dict(color=TICK_CLR, size=10),
+                   linecolor="rgba(0,0,0,0)"),
+        hoverlabel=dict(bgcolor=BG_CARD, bordercolor=BORDER,
+                        font=dict(color=TEXT_PRIMARY, size=13, family="Montserrat")),
     )
     return fig
 
 def kpi(label, value, delta="", green=True):
     d_cls  = ("green" if green else "red") if delta else ""
     d_html = f'<div class="kpi-delta {d_cls}">{delta}</div>' if delta else ""
-    return f"""<div class="kpi-card">
-        <div class="kpi-label">{label}</div>
-        <div class="kpi-value">{value}</div>
-        {d_html}
-    </div>"""
+    return f'<div class="kpi-card"><div class="kpi-label">{label}</div><div class="kpi-value">{value}</div>{d_html}</div>'
 
 def diff_html(val, s):
-    cls = "diff-up" if val > 0 else "diff-down"
-    return f'<span class="{cls}">{s}</span>'
+    return f'<span class="{"diff-up" if val > 0 else "diff-down"}">{s}</span>'
 
-# ══════════════════════════════════════════════════════════════════════════════
-# Data
-# ══════════════════════════════════════════════════════════════════════════════
+# ── Data ───────────────────────────────────────────────────────────────────────
 DATA_DIR  = os.path.join(os.path.dirname(__file__), "data")
 PROCESSED = os.path.join(DATA_DIR, "processed")
 
@@ -334,9 +330,7 @@ MODEL_STATS = {
     },
 }
 
-# ══════════════════════════════════════════════════════════════════════════════
-# SIDEBAR
-# ══════════════════════════════════════════════════════════════════════════════
+# ── Sidebar ────────────────────────────────────────────────────────────────────
 with st.sidebar:
     st.markdown(f"""
     <div class="sidebar-logo">
@@ -346,11 +340,9 @@ with st.sidebar:
     """, unsafe_allow_html=True)
 
     st.markdown('<div class="sidebar-section">Navigation</div>', unsafe_allow_html=True)
-
     pages = ["Sentiment Overview", "Company Analysis", "Model Results", "Methodology"]
     active_page = st.radio(
-        "nav",
-        pages,
+        "nav", pages,
         index=pages.index(st.session_state.active_page),
         label_visibility="collapsed",
         key="nav_radio",
@@ -362,16 +354,11 @@ with st.sidebar:
 
     st.markdown('<div class="sidebar-section">Model</div>', unsafe_allow_html=True)
     model_choice = st.radio(
-        "model",
-        list(MODEL_STATS.keys()),
-        index=0,
-        label_visibility="collapsed",
-        key="model_radio",
+        "model", list(MODEL_STATS.keys()),
+        index=0, label_visibility="collapsed", key="model_radio",
     )
 
-# ══════════════════════════════════════════════════════════════════════════════
-# Filter
-# ══════════════════════════════════════════════════════════════════════════════
+# ── Filter ─────────────────────────────────────────────────────────────────────
 filtered = master_df.copy() if master_df is not None else None
 if filtered is not None and selected_year != "All":
     filtered = filtered[filtered["year"] == int(selected_year)]
@@ -383,9 +370,7 @@ other_stats  = MODEL_STATS[other_model]
 auc_delta    = active_auc - other_stats["AUC"]
 auc_dir      = f"{'↑' if auc_delta > 0 else '↓'} {abs(auc_delta):.3f} vs {other_model.split()[0]}"
 
-# ══════════════════════════════════════════════════════════════════════════════
-# Header + KPIs
-# ══════════════════════════════════════════════════════════════════════════════
+# ── Header ─────────────────────────────────────────────────────────────────────
 st.markdown(f"""
 <div class="page-title">Market<span class="accent">Mood</span></div>
 <div class="page-sub">Multi-source sentiment spillover · Post-earnings stock direction prediction · Case 4</div>
@@ -400,16 +385,12 @@ cards = "".join([
 ])
 st.markdown(f'<div class="kpi-row">{cards}</div>', unsafe_allow_html=True)
 
-# ══════════════════════════════════════════════════════════════════════════════
-# Pages
-# ══════════════════════════════════════════════════════════════════════════════
 page = st.session_state.active_page
 
 # ─────────────────────────────────────────────────────────────────────────────
 # PAGE 1 — Sentiment Overview
 # ─────────────────────────────────────────────────────────────────────────────
 if page == "Sentiment Overview":
-
     col_l, col_r = st.columns([3, 2], gap="medium")
 
     with col_l:
@@ -422,7 +403,6 @@ if page == "Sentiment Overview":
             ddf = daily_df.copy().sort_values("published_date")
             ddf["ai_hype_index"] = ddf["daily_sentiment_mean"]
             ddf["ma30"] = ddf["ai_hype_index"].rolling(30, min_periods=1).mean()
-
             fig = go.Figure()
             fig.add_trace(go.Scatter(
                 x=ddf["published_date"], y=ddf["ai_hype_index"],
@@ -449,11 +429,7 @@ if page == "Sentiment Overview":
             <div class="panel-sub">Label breakdown across pre-earnings windows</div>
         </div>""", unsafe_allow_html=True)
 
-        if scored_df is not None and "sentiment_label" in scored_df.columns:
-            vc = scored_df["sentiment_label"].value_counts()
-        else:
-            vc = pd.Series({"positive": 813, "negative": 292, "neutral": 108})
-
+        vc = scored_df["sentiment_label"].value_counts() if (scored_df is not None and "sentiment_label" in scored_df.columns) else pd.Series({"positive": 813, "negative": 292, "neutral": 108})
         lc = {"positive": GREEN, "negative": RED, "neutral": TEXT_MUTED}
         fig = go.Figure(go.Pie(
             labels=vc.index, values=vc.values, hole=0.6,
@@ -462,11 +438,8 @@ if page == "Sentiment Overview":
             textfont=dict(color=TEXT_PRIMARY, size=11),
             hovertemplate="<b>%{label}</b><br>%{value} articles (%{percent})<extra></extra>",
         ))
-        fig.add_annotation(
-            text=f"<b>{vc.sum():,}</b><br>articles",
-            x=0.5, y=0.5, showarrow=False,
-            font=dict(color=TEXT_PRIMARY, size=13),
-        )
+        fig.add_annotation(text=f"<b>{vc.sum():,}</b><br>articles", x=0.5, y=0.5,
+                           showarrow=False, font=dict(color=TEXT_PRIMARY, size=13))
         base_layout(fig, height=265)
         fig.update_layout(showlegend=True, legend=dict(orientation="h", y=-0.08, x=0.1))
         st.plotly_chart(fig, use_container_width=True, config={"displayModeBar": False})
@@ -483,8 +456,7 @@ if page == "Sentiment Overview":
         pivot = heat.pivot(index="ticker", columns="year", values="sentiment_avg")
         fig   = go.Figure(go.Heatmap(
             z=pivot.values, x=[str(c) for c in pivot.columns], y=pivot.index,
-            colorscale=[[0.0, RED], [0.5, BG_CARD], [1.0, GREEN]],
-            zmid=0,
+            colorscale=[[0.0, RED], [0.5, BG_CARD], [1.0, GREEN]], zmid=0,
             text=np.round(pivot.values, 3), texttemplate="%{text}",
             textfont=dict(color=TEXT_PRIMARY, size=10),
             hovertemplate="<b>%{y}</b> %{x}<br>Avg: %{z:.3f}<extra></extra>",
@@ -502,9 +474,7 @@ if page == "Sentiment Overview":
 # PAGE 2 — Company Analysis
 # ─────────────────────────────────────────────────────────────────────────────
 elif page == "Company Analysis":
-
     selected_ticker = st.selectbox("Select ticker", tickers_all, key="dd_ticker")
-
     col_a, col_b = st.columns(2, gap="medium")
 
     with col_a:
@@ -519,10 +489,8 @@ elif page == "Company Analysis":
                 fig = go.Figure(go.Bar(
                     x=tdf["earnings_date"].dt.strftime("%b '%y"),
                     y=tdf["sentiment_avg"],
-                    marker=dict(
-                        color=[GREEN if v > 0 else RED for v in tdf["sentiment_avg"]],
-                        opacity=0.85, line=dict(width=0),
-                    ),
+                    marker=dict(color=[GREEN if v > 0 else RED for v in tdf["sentiment_avg"]],
+                                opacity=0.85, line=dict(width=0)),
                     hovertemplate="<b>%{x}</b><br>Sentiment: %{y:.3f}<extra></extra>",
                 ))
                 base_layout(fig, height=265)
@@ -531,8 +499,6 @@ elif page == "Company Analysis":
                 st.markdown(f'<div class="chart-caption">Per-event pre-earnings sentiment for {selected_ticker} shows whether news tone was net positive or negative in the 7-day window leading up to each quarterly earnings release.</div>', unsafe_allow_html=True)
             else:
                 st.markdown(f'<div class="info-box">No data found for {selected_ticker}.</div>', unsafe_allow_html=True)
-        else:
-            st.markdown('<div class="info-box">master_features.csv not loaded.</div>', unsafe_allow_html=True)
 
     with col_b:
         st.markdown(f"""<div class="chart-panel">
@@ -556,16 +522,12 @@ elif page == "Company Analysis":
                     "Prior 5d Return":    f"{latest.get('prior_5d_return',0)*100:.2f}%",
                     "AI Hype Index":      f"{latest.get('ai_hype_index',0):.3f}",
                 }
-                rows = "".join([
-                    f'<tr><td>{k}</td><td><span>{v}</span></td></tr>'
-                    for k, v in metrics.items()
-                ])
+                rows = "".join([f'<tr><td>{k}</td><td><span>{v}</span></td></tr>' for k, v in metrics.items()])
                 dir_row = f'<tr><td>Realized Direction</td><td><span style="color:{dir_color};font-weight:700">{direction}</span></td></tr>'
                 st.markdown(f'<table class="metric-table">{rows}{dir_row}</table>', unsafe_allow_html=True)
             else:
                 st.markdown(f'<div class="info-box">No events found for {selected_ticker}.</div>', unsafe_allow_html=True)
 
-    # ── Scatter with inline ticker filter ─────────────────────────────────────
     st.markdown("---")
     sc_left, sc_right = st.columns([5, 1], gap="small")
     with sc_left:
@@ -574,20 +536,18 @@ elif page == "Company Analysis":
             <div class="panel-sub">Color indicates realized direction — filter by ticker on the right</div>
         </div>""", unsafe_allow_html=True)
     with sc_right:
-        st.markdown("<div style='margin-top:4px'></div>", unsafe_allow_html=True)
+        st.markdown("<div style='margin-top:22px'></div>", unsafe_allow_html=True)
         scatter_ticker = st.selectbox("Ticker", ["All"] + tickers_all, key="scatter_ticker")
 
     if filtered is not None and "sentiment_avg" in filtered.columns and "return_5d" in filtered.columns:
         sdf = filtered.dropna(subset=["sentiment_avg","return_5d"])
         if scatter_ticker != "All":
             sdf = sdf[sdf["ticker"] == scatter_ticker]
-
         fig = go.Figure()
         for direction, color, label in [(1, GREEN, "Up"), (0, RED, "Down")]:
             sub = sdf[sdf["target"] == direction]
             fig.add_trace(go.Scatter(
-                x=sub["sentiment_avg"], y=sub["return_5d"] * 100,
-                mode="markers",
+                x=sub["sentiment_avg"], y=sub["return_5d"]*100, mode="markers",
                 marker=dict(color=color, size=7, opacity=0.7,
                             line=dict(color="rgba(255,255,255,0.06)", width=1)),
                 name=f"Post-earnings {label}",
@@ -598,7 +558,7 @@ elif page == "Company Analysis":
         fig.add_hline(y=0, line_color="rgba(255,255,255,0.06)", line_dash="dash")
         base_layout(fig, height=300)
         fig.update_layout(
-            xaxis_title=dict(text="Avg Sentiment Score",          font=dict(color=TICK_CLR, size=11)),
+            xaxis_title=dict(text="Avg Sentiment Score", font=dict(color=TICK_CLR, size=11)),
             yaxis_title=dict(text="5-Day Post-Earnings Return (%)", font=dict(color=TICK_CLR, size=11)),
         )
         st.plotly_chart(fig, use_container_width=True, config={"displayModeBar": False})
@@ -610,7 +570,6 @@ elif page == "Company Analysis":
 # PAGE 3 — Model Results
 # ─────────────────────────────────────────────────────────────────────────────
 elif page == "Model Results":
-
     st.markdown("""<div class="chart-panel">
         <div class="panel-title">Model Comparison</div>
         <div class="panel-sub">Logistic Regression vs XGBoost on the 2024 test set (56 events) — active model highlighted in green</div>
@@ -622,22 +581,18 @@ elif page == "Model Results":
         oms  = MODEL_STATS[[m for m in MODEL_STATS if m != mname][0]]
         is_a = mname == model_choice
         with col:
-            auc_d = ms["AUC"]      - oms["AUC"];      auc_s = f"{'↑' if auc_d>0 else '↓'} {abs(auc_d):.3f}"
+            auc_d = ms["AUC"] - oms["AUC"];           auc_s = f"{'↑' if auc_d>0 else '↓'} {abs(auc_d):.3f}"
             acc_d = ms["Accuracy"] - oms["Accuracy"]; acc_s = f"{'↑' if acc_d>0 else '↓'} {abs(acc_d):.3f}"
-            f1_d  = ms["F1"]       - oms["F1"];       f1_s  = f"{'↑' if f1_d>0 else '↓'} {abs(f1_d):.3f}"
-            active_label  = " — Active" if is_a else ""
-            border_style  = f"border:2px solid {GREEN}" if is_a else f"border:1px solid {BORDER}"
-            bg_style      = "background:rgba(0,255,156,0.04)" if is_a else f"background:{BG_CARD}"
-            name_color    = GREEN if is_a else TEXT_PRIMARY
-
+            f1_d  = ms["F1"] - oms["F1"];             f1_s  = f"{'↑' if f1_d>0 else '↓'} {abs(f1_d):.3f}"
+            border_style = f"border:2px solid {GREEN}" if is_a else f"border:1px solid {BORDER}"
+            bg_style     = "background:rgba(0,255,156,0.04)" if is_a else f"background:{BG_CARD}"
+            name_color   = GREEN if is_a else TEXT_PRIMARY
             st.markdown(f"""
             <div style="{bg_style};{border_style};border-radius:12px;padding:16px 18px;margin-bottom:12px;">
                 <div style="font-size:0.9rem;font-weight:700;color:{name_color};margin-bottom:6px;">
-                    {mname}{active_label}
+                    {mname}{" — Active" if is_a else ""}
                 </div>
-                <div style="font-size:0.75rem;color:{TEXT_SUB};margin-bottom:14px;line-height:1.6;">
-                    {ms['desc']}
-                </div>
+                <div style="font-size:0.75rem;color:{TEXT_SUB};margin-bottom:14px;line-height:1.6;">{ms['desc']}</div>
                 <div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid {BORDER};font-size:0.82rem;">
                     <span style="color:{TEXT_SUB}">AUC</span>
                     <span><b style="color:{TEXT_PRIMARY}">{ms['AUC']:.3f}</b>&nbsp;&nbsp;{diff_html(auc_d, auc_s)}</span>
@@ -652,40 +607,28 @@ elif page == "Model Results":
                 </div>
                 <div style="display:flex;justify-content:space-between;padding:7px 0;font-size:0.82rem;">
                     <span style="color:{TEXT_SUB}">Correct / Wrong</span>
-                    <span>
-                        <b style="color:{GREEN}">{ms['correct']}</b>
-                        <span style="color:{TEXT_MUTED}"> / </span>
-                        <b style="color:{RED}">{ms['wrong']}</b>
-                        <span style="color:{TEXT_MUTED}"> of 56</span>
-                    </span>
+                    <span><b style="color:{GREEN}">{ms['correct']}</b><span style="color:{TEXT_MUTED}"> / </span><b style="color:{RED}">{ms['wrong']}</b><span style="color:{TEXT_MUTED}"> of 56</span></span>
                 </div>
             </div>
             """, unsafe_allow_html=True)
 
     col1, col2 = st.columns(2, gap="medium")
-
     with col1:
         st.markdown("""<div class="chart-panel">
             <div class="panel-title">Metric Comparison</div>
-            <div class="panel-sub">Active model (green) vs other model (grey) across all metrics</div>
+            <div class="panel-sub">Active model (green) vs other model (grey)</div>
         </div>""", unsafe_allow_html=True)
-
         other     = [m for m in MODEL_STATS if m != model_choice][0]
         met_names = ["AUC", "Accuracy", "F1 Score"]
         act_vals  = [MODEL_STATS[model_choice][k] for k in ["AUC","Accuracy","F1"]]
         oth_vals  = [MODEL_STATS[other][k]         for k in ["AUC","Accuracy","F1"]]
-
         fig = go.Figure()
-        fig.add_trace(go.Bar(
-            name=model_choice, x=met_names, y=act_vals,
-            marker=dict(color=GREEN, opacity=0.85, line=dict(width=0)),
-            hovertemplate="<b>%{x}</b><br>" + model_choice + ": %{y:.3f}<extra></extra>",
-        ))
-        fig.add_trace(go.Bar(
-            name=other, x=met_names, y=oth_vals,
-            marker=dict(color=TEXT_MUTED, opacity=0.5, line=dict(width=0)),
-            hovertemplate="<b>%{x}</b><br>" + other + ": %{y:.3f}<extra></extra>",
-        ))
+        fig.add_trace(go.Bar(name=model_choice, x=met_names, y=act_vals,
+                             marker=dict(color=GREEN, opacity=0.85, line=dict(width=0)),
+                             hovertemplate="<b>%{x}</b><br>" + model_choice + ": %{y:.3f}<extra></extra>"))
+        fig.add_trace(go.Bar(name=other, x=met_names, y=oth_vals,
+                             marker=dict(color=TEXT_MUTED, opacity=0.5, line=dict(width=0)),
+                             hovertemplate="<b>%{x}</b><br>" + other + ": %{y:.3f}<extra></extra>"))
         fig.update_layout(barmode="group")
         base_layout(fig, height=265)
         st.plotly_chart(fig, use_container_width=True, config={"displayModeBar": False})
@@ -696,67 +639,49 @@ elif page == "Model Results":
             <div class="panel-title">SHAP Feature Importance</div>
             <div class="panel-sub">Mean absolute SHAP value — XGBoost model</div>
         </div>""", unsafe_allow_html=True)
-
-        features   = ["implied_vol_proxy","sentiment_momentum","prior_5d_return",
-                      "pct_negative","ai_hype_index","sentiment_avg","mention_volume","pct_positive"]
-        shap_vals  = [0.364, 0.294, 0.291, 0.265, 0.198, 0.176, 0.142, 0.108]
-        shap_clrs  = [GREEN if v >= 0.25 else ("rgba(0,255,156,0.45)" if v >= 0.18 else TEXT_MUTED) for v in shap_vals]
-
-        fig = go.Figure(go.Bar(
-            x=shap_vals[::-1], y=features[::-1], orientation="h",
-            marker=dict(color=shap_clrs[::-1], line=dict(width=0)),
-            hovertemplate="<b>%{y}</b><br>SHAP: %{x:.3f}<extra></extra>",
-        ))
+        features  = ["implied_vol_proxy","sentiment_momentum","prior_5d_return",
+                     "pct_negative","ai_hype_index","sentiment_avg","mention_volume","pct_positive"]
+        shap_vals = [0.364, 0.294, 0.291, 0.265, 0.198, 0.176, 0.142, 0.108]
+        shap_clrs = [GREEN if v >= 0.25 else ("rgba(0,255,156,0.45)" if v >= 0.18 else TEXT_MUTED) for v in shap_vals]
+        fig = go.Figure(go.Bar(x=shap_vals[::-1], y=features[::-1], orientation="h",
+                               marker=dict(color=shap_clrs[::-1], line=dict(width=0)),
+                               hovertemplate="<b>%{y}</b><br>SHAP: %{x:.3f}<extra></extra>"))
         base_layout(fig, height=265)
         fig.update_layout(xaxis_title=dict(text="Mean |SHAP|", font=dict(color=TICK_CLR, size=11)))
         st.plotly_chart(fig, use_container_width=True, config={"displayModeBar": False})
         st.markdown('<div class="chart-caption">SHAP values confirm that implied volatility and sentiment momentum carry the strongest predictive signal, while raw sentiment averages contribute less than directional change.</div>', unsafe_allow_html=True)
 
     col_roc, col_bk = st.columns(2, gap="medium")
-
     with col_roc:
         st.markdown(f"""<div class="chart-panel">
             <div class="panel-title">ROC Curve — {model_choice}</div>
             <div class="panel-sub">True vs false positive rate on 2024 test set</div>
         </div>""", unsafe_allow_html=True)
-
         fpr = np.linspace(0, 1, 60)
-        if model_choice == "Logistic Regression":
-            tpr = np.clip(fpr + 0.22 * np.sin(np.pi * fpr) + 0.10, 0, 1)
-        else:
-            tpr = np.clip(fpr - 0.05 * np.sin(np.pi * fpr) + 0.04, 0, 1)
+        tpr = np.clip(fpr + 0.22 * np.sin(np.pi * fpr) + 0.10, 0, 1) if model_choice == "Logistic Regression" else np.clip(fpr - 0.05 * np.sin(np.pi * fpr) + 0.04, 0, 1)
         tpr[0] = 0; tpr[-1] = 1
-
         fig = go.Figure()
-        fig.add_trace(go.Scatter(
-            x=fpr, y=tpr, fill="tozeroy", fillcolor=GREEN_FILL,
-            line=dict(color=GREEN, width=2),
-            name=f"{model_choice} (AUC={active_auc:.3f})",
-        ))
-        fig.add_trace(go.Scatter(
-            x=[0,1], y=[0,1],
-            line=dict(color=TEXT_MUTED, dash="dash", width=1),
-            name="Random (AUC=0.500)",
-        ))
+        fig.add_trace(go.Scatter(x=fpr, y=tpr, fill="tozeroy", fillcolor=GREEN_FILL,
+                                 line=dict(color=GREEN, width=2),
+                                 name=f"{model_choice} (AUC={active_auc:.3f})"))
+        fig.add_trace(go.Scatter(x=[0,1], y=[0,1], line=dict(color=TEXT_MUTED, dash="dash", width=1),
+                                 name="Random (AUC=0.500)"))
         base_layout(fig, height=265)
         fig.update_layout(
-            xaxis_title=dict(text="False Positive Rate",  font=dict(color=TICK_CLR, size=11)),
-            yaxis_title=dict(text="True Positive Rate",   font=dict(color=TICK_CLR, size=11)),
+            xaxis_title=dict(text="False Positive Rate", font=dict(color=TICK_CLR, size=11)),
+            yaxis_title=dict(text="True Positive Rate",  font=dict(color=TICK_CLR, size=11)),
         )
         st.plotly_chart(fig, use_container_width=True, config={"displayModeBar": False})
         above = active_auc > 0.5
-        st.markdown(f'<div class="chart-caption">The ROC curve for {model_choice} (AUC {active_auc:.3f}) {"sits above" if above else "falls below"} the random baseline, {"confirming" if above else "indicating"} that sentiment features {"carry" if above else "do not carry"} meaningful directional signal on this test set.</div>', unsafe_allow_html=True)
+        st.markdown(f'<div class="chart-caption">The ROC curve for {model_choice} (AUC {active_auc:.3f}) {"sits above" if above else "falls below"} the random baseline, {"confirming" if above else "indicating"} that sentiment features {"carry" if above else "do not carry"} meaningful directional signal.</div>', unsafe_allow_html=True)
 
     with col_bk:
         st.markdown(f"""<div class="chart-panel">
             <div class="panel-title">Prediction Breakdown — {model_choice}</div>
             <div class="panel-sub">Correct vs incorrect on 56 test events</div>
         </div>""", unsafe_allow_html=True)
-
-        correct = active_stats["correct"]
-        wrong   = active_stats["wrong"]
+        correct = active_stats["correct"]; wrong = active_stats["wrong"]
         acc_pct = round(correct / 56 * 100, 1)
-
         fig = go.Figure(go.Bar(
             x=["Correct", "Incorrect"], y=[correct, wrong],
             marker=dict(color=[GREEN, RED], opacity=0.85, line=dict(width=0)),
@@ -767,7 +692,6 @@ elif page == "Model Results":
         base_layout(fig, height=190)
         fig.update_layout(showlegend=False, yaxis_range=[0, 42])
         st.plotly_chart(fig, use_container_width=True, config={"displayModeBar": False})
-
         st.markdown(f"""
         <div style="display:flex;gap:10px;margin-top:8px;">
             <div style="flex:1;background:{BG_CARD};border:1px solid {BORDER};border-radius:8px;padding:11px;text-align:center;">
@@ -783,10 +707,7 @@ elif page == "Model Results":
                 <div style="font-size:0.68rem;color:{TEXT_MUTED};margin-top:2px">Accuracy</div>
             </div>
         </div>
-        <div class="chart-caption" style="margin-top:10px;">
-            {model_choice} correctly predicted post-earnings direction for {correct} of 56 test events ({acc_pct}%),
-            {"above" if acc_pct > 50 else "below"} the 50% coin-flip baseline.
-        </div>
+        <div class="chart-caption" style="margin-top:10px;">{model_choice} correctly predicted post-earnings direction for {correct} of 56 test events ({acc_pct}%), {"above" if acc_pct > 50 else "below"} the 50% coin-flip baseline.</div>
         """, unsafe_allow_html=True)
 
     st.markdown("---")
@@ -794,13 +715,10 @@ elif page == "Model Results":
         <div class="panel-title">Master Feature Table</div>
         <div class="panel-sub">Filtered events with all engineered features</div>
     </div>""", unsafe_allow_html=True)
-
     if filtered is not None and len(filtered) > 0:
-        cols = [c for c in [
-            "ticker","earnings_date","year","sentiment_avg","sentiment_momentum",
-            "mention_volume","pct_positive","pct_negative","ai_hype_index",
-            "prior_5d_return","implied_vol_proxy","target"
-        ] if c in filtered.columns]
+        cols = [c for c in ["ticker","earnings_date","year","sentiment_avg","sentiment_momentum",
+                             "mention_volume","pct_positive","pct_negative","ai_hype_index",
+                             "prior_5d_return","implied_vol_proxy","target"] if c in filtered.columns]
         show = filtered[cols].copy()
         if "earnings_date" in show.columns:
             show["earnings_date"] = show["earnings_date"].dt.strftime("%Y-%m-%d")
@@ -817,7 +735,6 @@ elif page == "Model Results":
 # PAGE 4 — Methodology
 # ─────────────────────────────────────────────────────────────────────────────
 elif page == "Methodology":
-
     col_m1, col_m2 = st.columns(2, gap="large")
 
     with col_m1:
@@ -825,16 +742,15 @@ elif page == "Methodology":
             <div class="panel-title">Pipeline</div>
             <div class="panel-sub">End-to-end data collection and modeling workflow</div>
         </div>""", unsafe_allow_html=True)
-
         steps = [
-            ("01", "Earnings Calendar",   "yfinance · 15 tickers · 180 events · 2022–2024"),
-            ("02", "News Collection",     "Alpha Vantage NEWS_SENTIMENT · 11,140 raw articles"),
-            ("03", "Filter & Preprocess", "T-7 to T window · dedup · leakage check · 1,213 articles"),
-            ("04", "FinBERT Inference",   "ProsusAI/finbert · score = positive_prob minus negative_prob"),
-            ("05", "Feature Engineering", "sentiment_avg, momentum, volume, pct_pos/neg per event"),
-            ("06", "Spillover Features",  "AI Hype Index (cross-ticker avg) · peer sentiment map"),
-            ("07", "Market Features",     "prior_5d_return · implied vol proxy · sector momentum"),
-            ("08", "Model Training",      "Logistic Regression baseline · XGBoost + SHAP · time split"),
+            ("01","Earnings Calendar",   "yfinance · 15 tickers · 180 events · 2022–2024"),
+            ("02","News Collection",     "Alpha Vantage NEWS_SENTIMENT · 11,140 raw articles"),
+            ("03","Filter & Preprocess", "T-7 to T window · dedup · leakage check · 1,213 articles"),
+            ("04","FinBERT Inference",   "ProsusAI/finbert · score = positive_prob minus negative_prob"),
+            ("05","Feature Engineering","sentiment_avg, momentum, volume, pct_pos/neg per event"),
+            ("06","Spillover Features",  "AI Hype Index (cross-ticker avg) · peer sentiment map"),
+            ("07","Market Features",     "prior_5d_return · implied vol proxy · sector momentum"),
+            ("08","Model Training",      "Logistic Regression baseline · XGBoost + SHAP · time split"),
         ]
         for num, title, desc in steps:
             st.markdown(f"""
@@ -847,24 +763,22 @@ elif page == "Methodology":
                     <div style="font-size:0.86rem;font-weight:600;color:{TEXT_PRIMARY}">{title}</div>
                     <div style="font-size:0.74rem;color:{TEXT_SUB};margin-top:2px">{desc}</div>
                 </div>
-            </div>
-            """, unsafe_allow_html=True)
+            </div>""", unsafe_allow_html=True)
 
     with col_m2:
         st.markdown("""<div class="chart-panel">
             <div class="panel-title">Data Integrity</div>
             <div class="panel-sub">Leakage controls, split strategy, and known limitations</div>
         </div>""", unsafe_allow_html=True)
-
         checks = [
-            ("pass", "Strict T-7 to T window",  "Only news on or before earnings_date used as features"),
-            ("pass", "Time-aware split",          "2022 train · 2023 val · 2024 test — no random shuffle"),
-            ("pass", "No lookahead in target",    "Post-earnings return computed only from day T+1 onward"),
-            ("pass", "Deduplication applied",     "Duplicate articles removed before feature aggregation"),
-            ("pass", "Low-coverage flagged",      "Events with fewer than 3 articles flagged (22 events)"),
-            ("warn", "Small training set",        "161 events total limits generalization of complex models"),
-            ("warn", "Peer sentiment gaps",       "143 of 161 peer lookups missing — excluded from final model"),
-            ("info", "No transcript data",        "Person 3 earnings call transcripts not integrated"),
+            ("pass","Strict T-7 to T window",  "Only news on or before earnings_date used as features"),
+            ("pass","Time-aware split",          "2022 train · 2023 val · 2024 test — no random shuffle"),
+            ("pass","No lookahead in target",    "Post-earnings return computed only from day T+1 onward"),
+            ("pass","Deduplication applied",     "Duplicate articles removed before feature aggregation"),
+            ("pass","Low-coverage flagged",      "Events with fewer than 3 articles flagged (22 events)"),
+            ("warn","Small training set",        "161 events total limits generalization of complex models"),
+            ("warn","Peer sentiment gaps",       "143 of 161 peer lookups missing — excluded from final model"),
+            ("info","No transcript data",        "Person 3 earnings call transcripts not integrated"),
         ]
         clr = {"pass": GREEN, "warn": "#f59e0b", "info": TEXT_MUTED}
         for kind, title, detail in checks:
@@ -874,10 +788,8 @@ elif page == "Methodology":
                         border-top:1px solid {BORDER};border-right:1px solid {BORDER};border-bottom:1px solid {BORDER};">
                 <div style="font-size:0.84rem;font-weight:600;color:{TEXT_PRIMARY}">{title}</div>
                 <div style="font-size:0.73rem;color:{TEXT_SUB};margin-top:2px">{detail}</div>
-            </div>
-            """, unsafe_allow_html=True)
+            </div>""", unsafe_allow_html=True)
 
         st.markdown(f"<div style='font-size:0.63rem;color:{TEXT_MUTED};text-transform:uppercase;letter-spacing:1.2px;font-weight:700;margin:16px 0 8px 0'>Tech Stack</div>", unsafe_allow_html=True)
-        stack = ["FinBERT","XGBoost","SHAP","scikit-learn","yfinance",
-                 "Alpha Vantage","Plotly","Streamlit","pandas","numpy"]
+        stack = ["FinBERT","XGBoost","SHAP","scikit-learn","yfinance","Alpha Vantage","Plotly","Streamlit","pandas","numpy"]
         st.markdown("".join([f'<span class="badge">{t}</span>' for t in stack]), unsafe_allow_html=True)
