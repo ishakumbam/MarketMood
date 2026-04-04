@@ -21,10 +21,10 @@ BG_PAGE      = "#111214"
 BG_SIDEBAR   = "#0d0f12"
 BG_CARD      = "#161b22"
 BORDER       = "#1e2128"
-TEXT_PRIMARY = "#f1f5f9"
-TEXT_SUB     = "#6b7280"
-TEXT_MUTED   = "#374151"
-TICK_CLR     = "#6b7280"
+TEXT_PRIMARY = "#ffffff"
+TEXT_SUB     = "#d1d5db"
+TEXT_MUTED   = "#9ca3af"
+TICK_CLR     = "#9ca3af"
 GRID_CLR     = "rgba(255,255,255,0.04)"
 HOVER_BG     = "#1e2128"
 GREEN        = "#00FF9C"
@@ -54,6 +54,11 @@ html, body, [class*="css"] {{
 footer {{ visibility: hidden; }}
 /* [data-testid="stToolbar"] was previously hidden, but it now contains the sidebar expand button in Streamlit >= 1.34 so we must keep it visible. */
 /* [data-testid="stToolbar"] {{ visibility: hidden; }} */
+
+/* Make the top header bar perfectly transparent so it doesn't overlap text with a white bar */
+[data-testid="stHeader"] {{
+    background-color: transparent !important;
+}}
 
 /* ── Always show the sidebar collapse/expand arrow ── */
 [data-testid="stSidebarCollapsedControl"],
@@ -181,7 +186,7 @@ footer {{ visibility: hidden; }}
 .kpi-row {{ display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 1.5rem; }}
 .kpi-card {{
     flex: 1; min-width: 145px;
-    background: rgba(22, 27, 34, 0.65); border: 1px solid rgba(255, 255, 255, 0.08);
+    background: rgba(45, 55, 72, 0.75); border: 1px solid rgba(255, 255, 255, 0.15);
     backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
     border-radius: 12px; padding: 18px 20px;
     box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
@@ -207,7 +212,7 @@ footer {{ visibility: hidden; }}
 
 /* ── Chart panels ── */
 .chart-panel {{
-    background: rgba(22, 27, 34, 0.65); border: 1px solid rgba(255, 255, 255, 0.08);
+    background: rgba(45, 55, 72, 0.75); border: 1px solid rgba(255, 255, 255, 0.15);
     backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
     border-radius: 14px; padding: 22px 24px 16px 24px; margin-bottom: 1.2rem;
     box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
