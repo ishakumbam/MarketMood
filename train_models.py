@@ -13,7 +13,8 @@ from xgboost import XGBClassifier
 
 
 REPO_ROOT = Path(__file__).resolve().parent
-DATA_PATH = REPO_ROOT / "data" / "mock" / "mock_master_features.csv"
+FINAL_DATA_PATH = REPO_ROOT / "data" / "final" / "master_features.csv"
+MOCK_DATA_PATH = REPO_ROOT / "data" / "mock" / "mock_master_features.csv"
 MODELS_DIR = REPO_ROOT / "models"
 OUTPUTS_DIR = REPO_ROOT / "outputs"
 BASELINE_MODEL_PATH = MODELS_DIR / "model_baseline.pkl"
@@ -22,21 +23,48 @@ RESULTS_PATH = OUTPUTS_DIR / "results_table.csv"
 
 FEATURE_COLUMNS = [
     "ai_hype_index",
-    "company_sentiment",
     "sentiment_avg",
     "sentiment_momentum",
     "mention_volume",
     "peer_sentiment_avg",
     "prior_5d_return",
-    "volatility_proxy",
+    "implied_vol_proxy",
     "sector_momentum",
 ]
 TARGET_COLUMN = "target"
 
 
 def load_dataset() -> pd.DataFrame:
-    df = pd.read_csv(DATA_PATH)
+    data_path = FINAL_DATA_PATH if FINAL_DATA_PATH.exists() else MOCK_DATA_PATH
+    source_name = "real master_features.csv" if data_path == FINAL_DATA_PATH else "mock_master_features.csv"
+    print(f"Using dataset source: {source_name} ({data_path.relative_to(REPO_ROOT)})")
+
+    df = pd.read_csv(data_path)
     df["event_date"] = pd.to_datetime(df["event_date"])
+    if "ai_hype_index" not in df.columns and "ai_hype" in df.columns:
+        df["ai_hype_index"] = df["ai_hype"]
+    if "ai_hype_index" not in df.columns:
+        df["ai_hype_index"] = pd.NA
+    if "peer_sentiment_avg" not in df.columns and "peer_sentiment" in df.columns:
+        df["peer_sentiment_avg"] = df["peer_sentiment"]
+    if "peer_sentiment_avg" not in df.columns:
+        df["peer_sentiment_avg"] = pd.NA
+    if "company_sentiment" not in df.columns and "transcript_sentiment" in df.columns:
+        df["company_sentiment"] = df["transcript_sentiment"].fillna(df.get("sentiment_avg"))
+    if "company_sentiment" not in df.columns and "sentiment_avg" in df.columns:
+        df["company_sentiment"] = df["sentiment_avg"]
+    if "implied_vol_proxy" not in df.columns and "volatility_proxy" in df.columns:
+        df["implied_vol_proxy"] = df["volatility_proxy"]
+
+    missing_features = [column for column in FEATURE_COLUMNS if column not in df.columns]
+    if missing_features:
+        missing_text = ", ".join(missing_features)
+        raise ValueError(f"Dataset is missing required feature columns: {missing_text}")
+
+    missing_target = TARGET_COLUMN not in df.columns
+    if missing_target:
+        raise ValueError(f"Dataset is missing required target column: {TARGET_COLUMN}")
+
     return df.sort_values("event_date").reset_index(drop=True)
 
 
