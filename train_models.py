@@ -1,7 +1,9 @@
 from pathlib import Path
 import pickle
 
+import numpy as np
 import pandas as pd
+import shap
 from sklearn.compose import ColumnTransformer
 from sklearn.impute import SimpleImputer
 from sklearn.linear_model import LogisticRegression
@@ -20,6 +22,8 @@ OUTPUTS_DIR = REPO_ROOT / "outputs"
 BASELINE_MODEL_PATH = MODELS_DIR / "model_baseline.pkl"
 XGB_MODEL_PATH = MODELS_DIR / "model_xgb.pkl"
 RESULTS_PATH = OUTPUTS_DIR / "results_table.csv"
+BASELINE_IMPORTANCE_PATH = OUTPUTS_DIR / "baseline_feature_importance.csv"
+SHAP_VALUES_PATH = OUTPUTS_DIR / "shap_values.csv"
 
 FEATURE_COLUMNS = [
     "ai_hype_index",
@@ -162,6 +166,39 @@ def save_model(model: Pipeline, path: Path) -> None:
         pickle.dump(model, file)
 
 
+def save_baseline_feature_importance(model: Pipeline) -> None:
+    coefficients = model.named_steps["model"].coef_[0]
+    importance_df = pd.DataFrame(
+        {
+            "feature": FEATURE_COLUMNS,
+            "coefficient": coefficients,
+            "abs_coefficient": pd.Series(coefficients).abs(),
+        }
+    ).sort_values("abs_coefficient", ascending=False)
+    importance_df.to_csv(BASELINE_IMPORTANCE_PATH, index=False)
+
+
+def save_shap_summary(model: Pipeline, X_reference: pd.DataFrame) -> None:
+    preprocessor = model.named_steps["preprocessor"]
+    estimator = model.named_steps["model"]
+    transformed_reference = preprocessor.transform(X_reference)
+    explainer = shap.TreeExplainer(estimator)
+    shap_values = explainer.shap_values(transformed_reference)
+
+    if isinstance(shap_values, list):
+        shap_array = shap_values[1]
+    else:
+        shap_array = shap_values
+
+    shap_df = pd.DataFrame(
+        {
+            "feature": FEATURE_COLUMNS,
+            "mean_abs_shap": np.abs(shap_array).mean(axis=0),
+        }
+    ).sort_values("mean_abs_shap", ascending=False)
+    shap_df.to_csv(SHAP_VALUES_PATH, index=False)
+
+
 def main() -> None:
     MODELS_DIR.mkdir(parents=True, exist_ok=True)
     OUTPUTS_DIR.mkdir(parents=True, exist_ok=True)
@@ -172,10 +209,12 @@ def main() -> None:
     baseline_model = build_baseline_model()
     baseline_model.fit(X_train, y_train)
     save_model(baseline_model, BASELINE_MODEL_PATH)
+    save_baseline_feature_importance(baseline_model)
 
     xgb_model = build_xgb_model()
     xgb_model.fit(X_train, y_train)
     save_model(xgb_model, XGB_MODEL_PATH)
+    save_shap_summary(xgb_model, X_train)
 
     results_df = pd.DataFrame(
         [
@@ -188,6 +227,8 @@ def main() -> None:
     print(f"Saved baseline model to {BASELINE_MODEL_PATH}")
     print(f"Saved XGBoost model to {XGB_MODEL_PATH}")
     print(f"Saved metrics to {RESULTS_PATH}")
+    print(f"Saved baseline feature importance to {BASELINE_IMPORTANCE_PATH}")
+    print(f"Saved SHAP summary to {SHAP_VALUES_PATH}")
 
 
 if __name__ == "__main__":
