@@ -232,7 +232,7 @@ footer {{ visibility: hidden; }}
 
 /* ── Page header ── */
 .page-title {{ 
-    font-size: 2.2rem; font-weight: 800; color: {TEXT_PRIMARY}; 
+    font-size: 2.2rem; font-weight: 800; color: #000000; 
     letter-spacing: -0.8px; margin-bottom: 5px;
 }}
 .page-title .accent {{ 
