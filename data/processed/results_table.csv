@@ -1,0 +1,3 @@
+model,accuracy,auc,f1
+Baseline LR,0.518,0.603,0.571
+Enhanced XGB,0.464,0.432,0.348
