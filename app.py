@@ -1,15 +1,32 @@
 import streamlit as st
 import pandas as pd
 import numpy as np
+from pathlib import Path
 
 st.set_page_config(page_title="FinHack P4 Dashboard", layout="wide")
+
+REPO_ROOT = Path(__file__).resolve().parent
+RESULTS_PATH = REPO_ROOT / "outputs" / "results_table.csv"
 
 
 @st.cache_data
 def load_data():
-    df = pd.read_csv("data/mock/mock_master_features.csv")
+    df = pd.read_csv(REPO_ROOT / "data" / "mock" / "mock_master_features.csv")
     df["event_date"] = pd.to_datetime(df["event_date"])
     return df
+
+
+@st.cache_data
+def load_results():
+    if RESULTS_PATH.exists():
+        return pd.read_csv(RESULTS_PATH)
+
+    return pd.DataFrame({
+        "Model": ["Baseline Logistic Regression", "XGBoost"],
+        "Accuracy": [np.nan, np.nan],
+        "AUC": [np.nan, np.nan],
+        "F1": [np.nan, np.nan]
+    })
 
 
 df = load_data()
@@ -74,12 +91,12 @@ with tab3:
 with tab4:
     st.header("Model Comparison")
 
-    metrics_df = pd.DataFrame({
-        "Model": ["Baseline Logistic Regression", "XGBoost"],
-        "Accuracy": [0.54, 0.61],
-        "AUC": [0.56, 0.66],
-        "F1": [0.52, 0.60]
-    })
+    metrics_df = load_results()
+
+    if RESULTS_PATH.exists():
+        st.write("Metrics loaded from outputs/results_table.csv")
+    else:
+        st.info("Run train_models.py to generate outputs/results_table.csv")
 
     st.dataframe(metrics_df, use_container_width=True)
     st.bar_chart(metrics_df.set_index("Model")[["Accuracy", "AUC", "F1"]])
