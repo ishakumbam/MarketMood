@@ -34,13 +34,13 @@ CHART_BG     = "rgba(0,0,0,0)"
 
 st.markdown(f"""
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
 
 html, body, [class*="css"] {{
-    font-family: 'Montserrat', sans-serif !important;
+    font-family: 'Inter', sans-serif !important;
     background-color: {BG_PAGE} !important;
     color: {TEXT_PRIMARY} !important;
-    font-size: 15px !important;
+    font-size: 16px !important;
 }}
 .main .block-container {{
     background-color: {BG_PAGE} !important;
@@ -130,12 +130,12 @@ footer {{ visibility: hidden; }}
 [data-testid="stSidebar"] .stRadio > div > label {{
     display: flex !important;
     align-items: center !important;
-    padding: 9px 12px !important;
+    padding: 10px 14px !important;
     border-radius: 8px !important;
     cursor: pointer !important;
-    font-size: 0.88rem !important;
+    font-size: 0.95rem !important;
     font-weight: 500 !important;
-    font-family: 'Montserrat', sans-serif !important;
+    font-family: 'Inter', sans-serif !important;
     color: {TEXT_SUB} !important;
     border: 1px solid transparent !important;
     width: 100% !important;
@@ -151,7 +151,7 @@ footer {{ visibility: hidden; }}
 }}
 [data-testid="stSidebar"] .stRadio > div > label > div:last-child {{
     margin-left: 0 !important;
-    font-size: 0.88rem !important;
+    font-size: 0.95rem !important;
     color: inherit !important;
 }}
 [data-testid="stSidebar"] .stRadio > div > label[aria-checked="true"] {{
@@ -166,52 +166,75 @@ footer {{ visibility: hidden; }}
 /* ── Sidebar other widgets ── */
 [data-testid="stSidebar"] label {{
     color: {TEXT_SUB} !important;
-    font-size: 0.82rem !important;
-    font-family: 'Montserrat', sans-serif !important;
+    font-size: 0.88rem !important;
+    font-family: 'Inter', sans-serif !important;
 }}
 [data-testid="stSidebar"] .stSelectbox > div > div {{
     background: {BG_CARD} !important;
     border: 1px solid {BORDER} !important;
     border-radius: 8px !important;
     color: {TEXT_PRIMARY} !important;
-    font-family: 'Montserrat', sans-serif !important;
+    font-family: 'Inter', sans-serif !important;
 }}
 
 /* ── KPI cards ── */
-.kpi-row {{ display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 1.4rem; }}
+.kpi-row {{ display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 1.5rem; }}
 .kpi-card {{
     flex: 1; min-width: 145px;
-    background: {BG_CARD}; border: 1px solid {BORDER};
-    border-radius: 12px; padding: 16px 18px;
+    background: rgba(22, 27, 34, 0.65); border: 1px solid rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    border-radius: 12px; padding: 18px 20px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+}}
+.kpi-card:hover {{
+    transform: translateY(-4px);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3), 0 0 15px rgba(0, 255, 156, 0.08);
+    border-color: rgba(255, 255, 255, 0.15);
 }}
 .kpi-label {{
-    font-size: 0.65rem; font-weight: 700; color: {TEXT_MUTED};
-    text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px;
+    font-size: 0.72rem; font-weight: 700; color: {TEXT_MUTED};
+    text-transform: uppercase; letter-spacing: 1.2px; margin-bottom: 8px;
 }}
 .kpi-value {{
-    font-size: 1.65rem; font-weight: 700; color: {TEXT_PRIMARY};
-    line-height: 1; letter-spacing: -0.4px;
+    font-size: 1.85rem; font-weight: 800; color: {TEXT_PRIMARY};
+    line-height: 1.2; letter-spacing: -0.5px;
+    text-shadow: 0px 2px 10px rgba(255, 255, 255, 0.12);
 }}
-.kpi-delta {{ font-size: 0.72rem; color: {TEXT_MUTED}; margin-top: 5px; }}
-.kpi-delta.green {{ color: {GREEN}; }}
-.kpi-delta.red   {{ color: {RED}; }}
+.kpi-delta {{ font-size: 0.78rem; font-weight: 500; color: {TEXT_MUTED}; margin-top: 5px; }}
+.kpi-delta.green {{ color: {GREEN}; text-shadow: 0 0 8px rgba(0,255,156,0.3); }}
+.kpi-delta.red   {{ color: {RED}; text-shadow: 0 0 8px rgba(255,77,109,0.3); }}
 
 /* ── Chart panels ── */
 .chart-panel {{
-    background: {BG_CARD}; border: 1px solid {BORDER};
-    border-radius: 12px; padding: 18px 20px 12px 20px; margin-bottom: 1.1rem;
+    background: rgba(22, 27, 34, 0.65); border: 1px solid rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    border-radius: 14px; padding: 22px 24px 16px 24px; margin-bottom: 1.2rem;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
 }}
-.panel-title {{ font-size: 0.92rem; font-weight: 600; color: {TEXT_PRIMARY}; margin-bottom: 2px; }}
-.panel-sub   {{ font-size: 0.72rem; color: {TEXT_SUB}; margin-bottom: 12px; }}
+.chart-panel:hover {{
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.25);
+    border-color: rgba(255, 255, 255, 0.12);
+}}
+.panel-title {{ font-size: 1.05rem; font-weight: 600; color: {TEXT_PRIMARY}; margin-bottom: 4px; }}
+.panel-sub   {{ font-size: 0.8rem; color: {TEXT_SUB}; margin-bottom: 14px; }}
 .chart-caption {{
-    font-size: 0.71rem; color: {TEXT_MUTED}; margin-top: 7px;
-    border-top: 1px solid {BORDER}; padding-top: 8px; line-height: 1.55;
+    font-size: 0.78rem; color: {TEXT_MUTED}; margin-top: 8px;
+    border-top: 1px solid rgba(255, 255, 255, 0.05); padding-top: 10px; line-height: 1.6;
 }}
 
 /* ── Page header ── */
-.page-title {{ font-size: 1.45rem; font-weight: 700; color: {TEXT_PRIMARY}; letter-spacing: -0.4px; }}
-.page-title .accent {{ color: {GREEN}; }}
-.page-sub {{ font-size: 0.78rem; color: {TEXT_MUTED}; margin-top: 3px; margin-bottom: 1.3rem; }}
+.page-title {{ 
+    font-size: 2.2rem; font-weight: 800; color: {TEXT_PRIMARY}; 
+    letter-spacing: -0.8px; margin-bottom: 5px;
+}}
+.page-title .accent {{ 
+    color: {GREEN}; 
+    text-shadow: 0 0 18px rgba(0,255,156,0.4);
+}}
+.page-sub {{ font-size: 0.95rem; font-weight: 400; color: {TEXT_SUB}; margin-top: 5px; margin-bottom: 1.5rem; }}
 
 /* ── Diff badges ── */
 .diff-up   {{ color: {GREEN}; font-weight: 600; font-size: 0.8rem; }}
@@ -226,16 +249,17 @@ footer {{ visibility: hidden; }}
 
 /* ── Metric table ── */
 .metric-table {{ width: 100%; border-collapse: collapse; }}
-.metric-table td {{ padding: 8px 0; border-bottom: 1px solid {BORDER}; font-size: 0.84rem; }}
+.metric-table td {{ padding: 10px 8px; border-bottom: 1px solid rgba(255, 255, 255, 0.05); font-size: 0.88rem; }}
 .metric-table td:first-child {{ color: {TEXT_SUB}; }}
 .metric-table td:last-child  {{ color: {TEXT_PRIMARY}; font-weight: 500; text-align: right; }}
 
 /* ── Badges ── */
 .badge {{
-    display: inline-block; padding: 3px 10px; border-radius: 20px;
-    font-size: 0.7rem; font-weight: 600; margin: 2px;
-    background: rgba(0,255,156,0.08); color: {GREEN};
-    border: 1px solid rgba(0,255,156,0.18);
+    display: inline-block; padding: 4px 12px; border-radius: 20px;
+    font-size: 0.75rem; font-weight: 600; margin: 3px;
+    background: rgba(0,255,156,0.1); color: {GREEN};
+    border: 1px solid rgba(0,255,156,0.25);
+    box-shadow: 0 0 10px rgba(0,255,156,0.15);
 }}
 
 /* ── Selectbox ── */
@@ -244,7 +268,7 @@ footer {{ visibility: hidden; }}
     border: 1px solid {BORDER} !important;
     border-radius: 8px !important;
     color: {TEXT_PRIMARY} !important;
-    font-family: 'Montserrat', sans-serif !important;
+    font-family: 'Inter', sans-serif !important;
 }}
 [data-testid="stDataFrame"] {{
     border-radius: 10px; overflow: hidden; border: 1px solid {BORDER};
@@ -263,17 +287,17 @@ def base_layout(fig, height=300):
         paper_bgcolor=CHART_BG, plot_bgcolor=CHART_BG,
         height=height,
         margin=dict(l=0, r=0, t=10, b=0),
-        font=dict(color=TICK_CLR, family="Montserrat", size=11),
+        font=dict(color=TICK_CLR, family="Inter", size=12),
         legend=dict(bgcolor=BG_CARD, bordercolor=BORDER, borderwidth=1,
-                    font=dict(color=TICK_CLR, size=10)),
+                    font=dict(color=TICK_CLR, size=11)),
         xaxis=dict(gridcolor=GRID_CLR, zeroline=False,
-                   tickfont=dict(color=TICK_CLR, size=10),
+                   tickfont=dict(color=TICK_CLR, size=11),
                    linecolor=BORDER, showline=True),
         yaxis=dict(gridcolor=GRID_CLR, zeroline=False,
-                   tickfont=dict(color=TICK_CLR, size=10),
+                   tickfont=dict(color=TICK_CLR, size=11),
                    linecolor="rgba(0,0,0,0)"),
         hoverlabel=dict(bgcolor=BG_CARD, bordercolor=BORDER,
-                        font=dict(color=TEXT_PRIMARY, size=13, family="Montserrat")),
+                        font=dict(color=TEXT_PRIMARY, size=14, family="Inter")),
     )
     return fig
 
@@ -349,9 +373,6 @@ with st.sidebar:
     )
     st.session_state.active_page = active_page
 
-    st.markdown('<div class="sidebar-section">Filters</div>', unsafe_allow_html=True)
-    selected_year = st.selectbox("Year", ["All", "2022", "2023", "2024"])
-
     st.markdown('<div class="sidebar-section">Model</div>', unsafe_allow_html=True)
     model_choice = st.radio(
         "model", list(MODEL_STATS.keys()),
@@ -360,8 +381,6 @@ with st.sidebar:
 
 # ── Filter ─────────────────────────────────────────────────────────────────────
 filtered = master_df.copy() if master_df is not None else None
-if filtered is not None and selected_year != "All":
-    filtered = filtered[filtered["year"] == int(selected_year)]
 
 active_stats = MODEL_STATS[model_choice]
 active_auc   = active_stats["AUC"]
@@ -501,11 +520,6 @@ elif page == "Company Analysis":
                 st.markdown(f'<div class="info-box">No data found for {selected_ticker}.</div>', unsafe_allow_html=True)
 
     with col_b:
-        st.markdown(f"""<div class="chart-panel">
-            <div class="panel-title">{selected_ticker} — Latest Event Snapshot</div>
-            <div class="panel-sub">Feature values for the most recent earnings window</div>
-        </div>""", unsafe_allow_html=True)
-
         if master_df is not None:
             tdf = master_df[master_df["ticker"] == selected_ticker].sort_values("earnings_date")
             if len(tdf) > 0:
@@ -524,25 +538,39 @@ elif page == "Company Analysis":
                 }
                 rows = "".join([f'<tr><td>{k}</td><td><span>{v}</span></td></tr>' for k, v in metrics.items()])
                 dir_row = f'<tr><td>Realized Direction</td><td><span style="color:{dir_color};font-weight:700">{direction}</span></td></tr>'
-                st.markdown(f'<table class="metric-table">{rows}{dir_row}</table>', unsafe_allow_html=True)
+                
+                st.markdown(f"""
+                <div class="chart-panel">
+                    <div class="panel-title">{selected_ticker} — Latest Event Snapshot</div>
+                    <div class="panel-sub">Feature values for the most recent earnings window</div>
+                    <table class="metric-table">{rows}{dir_row}</table>
+                </div>""", unsafe_allow_html=True)
             else:
-                st.markdown(f'<div class="info-box">No events found for {selected_ticker}.</div>', unsafe_allow_html=True)
+                st.markdown(f"""
+                <div class="chart-panel">
+                    <div class="panel-title">{selected_ticker} — Latest Event Snapshot</div>
+                    <div class="panel-sub">Feature values for the most recent earnings window</div>
+                    <div class="info-box">No events found for {selected_ticker}.</div>
+                </div>""", unsafe_allow_html=True)
 
     st.markdown("---")
-    sc_left, sc_right = st.columns([5, 1], gap="small")
+    sc_left, sc_right = st.columns([4, 2], gap="small")
     with sc_left:
         st.markdown("""<div class="chart-panel" style="margin-bottom:0.5rem;">
             <div class="panel-title">Sentiment vs. Post-Earnings Return</div>
-            <div class="panel-sub">Color indicates realized direction — filter by ticker on the right</div>
+            <div class="panel-sub">Color indicates realized direction — filter by ticker or year on the right</div>
         </div>""", unsafe_allow_html=True)
     with sc_right:
         st.markdown("<div style='margin-top:22px'></div>", unsafe_allow_html=True)
         scatter_ticker = st.selectbox("Ticker", ["All"] + tickers_all, key="scatter_ticker")
+        scatter_year = st.selectbox("Year", ["All", "2022", "2023", "2024"], key="scatter_year")
 
     if filtered is not None and "sentiment_avg" in filtered.columns and "return_5d" in filtered.columns:
         sdf = filtered.dropna(subset=["sentiment_avg","return_5d"])
         if scatter_ticker != "All":
             sdf = sdf[sdf["ticker"] == scatter_ticker]
+        if scatter_year != "All":
+            sdf = sdf[sdf["year"] == int(scatter_year)]
         fig = go.Figure()
         for direction, color, label in [(1, GREEN, "Up"), (0, RED, "Down")]:
             sub = sdf[sdf["target"] == direction]
