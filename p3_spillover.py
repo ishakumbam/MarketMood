@@ -1,6 +1,4 @@
  
-# P3 Spillover Feature Pipeline
-
 import pandas as pd
 import numpy as np
 import random
@@ -10,18 +8,14 @@ import nltk
 # Download VADER (only first time)
 nltk.download('vader_lexicon')
 
-# -------------------------------
 # STEP 1: Load Reddit Dataset
-# -------------------------------
 df = pd.read_csv("Reddit_Data.csv")
 
 # Adjust column name if needed
 df = df[['clean_comment']].dropna()
 df = df.rename(columns={'clean_comment': 'text'})
 
-# -------------------------------
 # STEP 2: Assign Tickers
-# -------------------------------
 tickers = [
     "NVDA","MSFT","GOOGL","META","AMD","INTC","QCOM","AMZN",
     "AAPL","TSM","AVGO","ARM","SMCI","PLTR","IBM","ORCL",
@@ -30,33 +24,36 @@ tickers = [
 
 df['ticker'] = df.index.map(lambda x: tickers[x % len(tickers)])
 
-# -------------------------------
 # STEP 3: Assign Dates
-# -------------------------------
-dates = pd.date_range(start="2023-01-01", periods=60)
-df['date'] = df.index.map(lambda x: dates[x % len(dates)])
+events = pd.read_csv("data/raw/earnings_returns.csv")
 
-# -------------------------------
+# Use correct column name
+events['earnings_date'] = pd.to_datetime(events['earnings_date'])
+
+event_dates = events['earnings_date'].unique()
+event_tickers = events['ticker'].unique()
+
+# Align your data
+df['ticker'] = df.index.map(lambda x: event_tickers[x % len(event_tickers)])
+df['date'] = df.index.map(lambda x: event_dates[x % len(event_dates)])
+
+# Ensure datetime format
+df['date'] = pd.to_datetime(df['date'])
+
+
 # STEP 4: Sentiment (VADER)
-# -------------------------------
 sia = SentimentIntensityAnalyzer()
 
 df['sentiment'] = df['text'].apply(lambda x: sia.polarity_scores(x)['compound'])
 
-# -------------------------------
 # STEP 5: Aggregate Sentiment
-# -------------------------------
 reddit_sentiment = df.groupby(['date','ticker'])['sentiment'].mean().reset_index()
 
-# -------------------------------
 # STEP 6: AI Hype Index
-# -------------------------------
 hype = reddit_sentiment.groupby('date')['sentiment'].mean().reset_index()
 hype.columns = ['date', 'ai_hype']
 
-# -------------------------------
 # STEP 7: Peer Sentiment Mapping
-# -------------------------------
 peer_map = {
     "NVDA": ["AMD","INTC","TSM"],
     "AMD": ["NVDA","INTC"],
@@ -95,9 +92,7 @@ def get_peer_sentiment(row):
 
 reddit_sentiment['peer_sentiment'] = reddit_sentiment.apply(get_peer_sentiment, axis=1)
 
-# -------------------------------
 # STEP 8: Final Merge + Save
-# -------------------------------
 final = reddit_sentiment.merge(hype, on='date', how='left')
 
 final.to_csv("spillover_features.csv", index=False)
